@@ -1,8 +1,8 @@
-\# Практика 4. Проверка базы данных conferences
+# Практика 4. Проверка базы данных conferences
 
 
 
-\## 1. Заполнение справочников
+## 1. Заполнение справочников
 
 
 
@@ -12,7 +12,7 @@ SELECT id, name FROM roles ORDER BY id;
 
 SELECT id, name FROM rooms ORDER BY id;
 
-SELECT id, name FROM payment\_methods ORDER BY id;
+SELECT id, name FROM payment_methods ORDER BY id;
 
 SELECT id, name FROM statuses ORDER BY id;
 
@@ -21,30 +21,25 @@ SELECT id, name FROM statuses ORDER BY id;
 
 
 | Справочник | Полученный результат |
-
 |---|---|
-
 | roles | 1 — user, 2 — admin |
-
 | rooms | 1 — Аудитория, 2 — Коворкинг, 3 — Кинозал |
-
-| payment\_methods | 1 — При очном посещении, 2 — Переводом по СБП |
-
+| payment_methods | 1 — При очном посещении, 2 — Переводом по СБП |
 | statuses | 1 — Новая, 2 — Мероприятие назначено, 3 — Завершено |
 
 
 
-\## 2. Администратор и повторный запуск скрипта
+## 2. Администратор и повторный запуск скрипта
 
 
 
 ```sql
 
-SELECT u.login, r.name AS role, u.password\_hash
+SELECT u.login, r.name AS role, u.password_hash
 
 FROM users u
 
-JOIN roles r ON r.id = u.role\_id
+JOIN roles r ON r.id = u.role_id
 
 WHERE u.login = 'Conf2027';
 
@@ -54,35 +49,35 @@ WHERE u.login = 'Conf2027';
 
 Получена одна строка. Логин — Conf2027, роль — admin.
 
-В поле password\_hash хранится хеш пароля.
+В поле password_hash хранится хеш пароля.
 
 
 
-После повторного запуска bin/create\_admin.php выполнен запрос:
+После повторного запуска bin/create_admin.php выполнен запрос:
 
 
 
 ```sql
 
-SELECT COUNT(\*) AS admin\_count FROM users WHERE login = 'Conf2027';
+SELECT COUNT(*) AS admin_count FROM users WHERE login = 'Conf2027';
 
 ```
 
 
 
-Результат: admin\_count = 1. Повторный запуск сохранил одну учётную запись.
+Результат: admin_count = 1. Повторный запуск сохранил одну учётную запись.
 
 
 
 
 
-\### 3. Заявка с несуществующим пользователем
+### 3. Заявка с несуществующим пользователем
 
 
 
 ```sql
 
-INSERT INTO bookings (user\_id, room\_id, start\_date, payment\_method\_id)
+INSERT INTO bookings (user_id, room_id, start_date, payment_method_id)
 
 VALUES (9999, 1, '2027-03-01', 1);
 
@@ -90,21 +85,21 @@ VALUES (9999, 1, '2027-03-01', 1);
 
 
 
-Результат — `ERROR 1452 (23000)`. Внешний ключ `fk\_bookings\_user` связывает
+Результат — `ERROR 1452 (23000)`. Внешний ключ `fk_bookings_user` связывает
 
-`bookings.user\_id` с `users.id`. Пользователя с id 9999 нет, поэтому заявка не добавлена.
-
-
+`bookings.user_id` с `users.id`. Пользователя с id 9999 нет, поэтому заявка не добавлена.
 
 
 
-\### 4. Статус новой заявки по умолчанию
+
+
+### 4. Статус новой заявки по умолчанию
 
 
 
 ```sql
 
-INSERT INTO bookings (user\_id, room\_id, start\_date, payment\_method\_id)
+INSERT INTO bookings (user_id, room_id, start_date, payment_method_id)
 
 SELECT id, 1, '2027-03-01', 1
 
@@ -118,9 +113,9 @@ SELECT b.id, s.name AS status
 
 FROM bookings AS b
 
-JOIN statuses AS s ON s.id = b.status\_id
+JOIN statuses AS s ON s.id = b.status_id
 
-WHERE b.id = LAST\_INSERT\_ID();
+WHERE b.id = LAST_INSERT_ID();
 
 ```
 
@@ -132,27 +127,27 @@ WHERE b.id = LAST\_INSERT\_ID();
 
 
 
-\### 5. Список заявок с названиями из справочников
+### 5. Список заявок с названиями из справочников
 
 
 
 ```sql
 
-SELECT b.id, u.login, rm.name AS room, b.start\_date,
+SELECT b.id, u.login, rm.name AS room, b.start_date,
 
-&#x20;      pm.name AS payment, s.name AS status
+       pm.name AS payment, s.name AS status
 
 FROM bookings AS b
 
-JOIN users AS u ON u.id = b.user\_id
+JOIN users AS u ON u.id = b.user_id
 
-JOIN rooms AS rm ON rm.id = b.room\_id
+JOIN rooms AS rm ON rm.id = b.room_id
 
-JOIN payment\_methods AS pm ON pm.id = b.payment\_method\_id
+JOIN payment_methods AS pm ON pm.id = b.payment_method_id
 
-JOIN statuses AS s ON s.id = b.status\_id
+JOIN statuses AS s ON s.id = b.status_id
 
-ORDER BY b.created\_at DESC;
+ORDER BY b.created_at DESC;
 
 ```
 
@@ -162,9 +157,7 @@ ORDER BY b.created\_at DESC;
 
 
 
-| id | login | room | start\_date | payment | status |
-
+| id | login | room | start_date | payment | status |
 |---|---|---|---|---|---|
-
 | 2 | Conf2027 | Аудитория | 2027-03-01 | При очном посещении | Новая |
 
