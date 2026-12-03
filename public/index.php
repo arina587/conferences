@@ -1,17 +1,35 @@
 <?php
 declare(strict_types=1);
 
-$config = require __DIR__ . '/../config/local.php';
+use App\Db;
 
-echo '<meta charset="utf-8">';
-echo '<h1>Проверка окружения</h1>';
-echo '<p>PHP ' . PHP_VERSION . '</p>';
-echo '<p>Драйверы PDO: ' . implode(', ', PDO::getAvailableDrivers()) . '</p>';
+require __DIR__ . '/../src/bootstrap.php';
+
+$title = 'Конференции.РФ';
+$rooms = [];
+$error = null;
 
 try {
-    $dsn = "mysql:host={$config['host']};dbname={$config['name']};charset=utf8mb4";
-    $pdo = new PDO($dsn, $config['user'], $config['pass']);
-    echo '<p>База данных доступна</p>';
-} catch (PDOException $e) {
-    echo '<p>Подключение не удалось: ' . htmlspecialchars($e->getMessage()) . '</p>';
+    $rooms = Db::pdo()->query('SELECT name FROM rooms ORDER BY id')->fetchAll();
+} catch (PDOException $exception) {
+    error_log($exception->getMessage());
+    $error = 'Не удалось получить данные. Проверьте подключение к базе.';
 }
+
+require __DIR__ . '/../views/header.php';
+?>
+
+<h1>Бронирование помещений для конференций</h1>
+
+<?php if ($error !== null): ?>
+  <p class="alert alert-error"><?= e($error) ?></p>
+<?php else: ?>
+  <p>Доступные помещения:</p>
+  <ul>
+    <?php foreach ($rooms as $room): ?>
+      <li><?= e($room['name']) ?></li>
+    <?php endforeach; ?>
+  </ul>
+<?php endif; ?>
+
+<?php require __DIR__ . '/../views/footer.php'; ?>
